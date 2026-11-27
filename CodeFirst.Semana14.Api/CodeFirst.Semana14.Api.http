@@ -1,0 +1,133 @@
+@host = https://localhost:7107
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJBZG1pbiIsImV4cCI6MTc5NTc1Nzk1MiwiaXNzIjoiQ29kZUZpcnN0LlNlbWFuYTE0LkFwaSIsImF1ZCI6IkNvZGVGaXJzdC5TZW1hbmExNC5DbGllbnQifQ.xCF2WnutPq-UvHep8gCHUZ6XjOruUEG13BJh3a5HA4w
+
+### 1) Login (copia el token a @token)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{"username":"admin","password":"123456"}
+
+### 2) Insertar Grado (id 1)
+POST {{host}}/api/grades
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"Ciclo 1","description":"Primer ciclo"}
+
+### 3) Insertar Grado extra (id 2, para eliminarlo despues)
+POST {{host}}/api/grades
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"Ciclo 2","description":"Segundo ciclo"}
+
+### 4) Insertar Curso (id 1)
+POST {{host}}/api/courses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"Matematica","credit":4}
+
+### 5) Insertar Curso (id 2)
+POST {{host}}/api/courses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"Fisica","credit":3}
+
+### 6) Insertar Curso (id 3)
+POST {{host}}/api/courses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"Quimica","credit":3}
+
+### 7) Insertar Curso (id 4)
+POST {{host}}/api/courses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"Historia","credit":2}
+
+### 8) Insertar Estudiante (grade = id del grado 1)
+POST {{host}}/api/students
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"grade":1,"firstName":"Ana","lastName":"Perez","phone":"999111222","email":"ana@example.com"}
+
+### 9) Matricular (estudiante 1 en curso 1)
+POST {{host}}/api/enrollments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"idStudent":1,"list":[{"idCourse":1}]}
+
+### 10) Matricular duplicado (debe rechazarlo: 400 o 409)
+POST {{host}}/api/enrollments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"idStudent":1,"list":[{"idCourse":1}]}
+
+### 11) Actualizar Datos Contacto
+PUT {{host}}/api/students/contact
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"id":1,"phone":"999333444","email":"ana.nueva@example.com"}
+
+### 12) Actualizar Datos Personales
+PUT {{host}}/api/students/personal
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"id":1,"firstName":"Ana Maria","lastName":"Perez"}
+
+### 13) Insertar Lista de Estudiantes por grado
+POST {{host}}/api/students/by-grade
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"idGrade":1,"list":[{"firstName":"Luis","lastName":"Diaz","phone":"999222333","email":"luis@example.com"}]}
+
+### 14) Eliminar Lista de Cursos (cursos 2 y 3, sin matriculas: debe funcionar)
+DELETE {{host}}/api/courses/list
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"list":[{"idCourse":2},{"idCourse":3}]}
+
+### 15) Eliminar Curso (curso 4, sin matriculas: debe funcionar)
+DELETE {{host}}/api/courses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"id":4}
+
+### 16) Eliminar Curso con matricula (curso 1: debe dar 409)
+DELETE {{host}}/api/courses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"id":1}
+
+### 17) Eliminar Grado con estudiantes (grado 1: debe dar 409)
+DELETE {{host}}/api/grades
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"id":1}
+
+### 18) Eliminar Grado sin estudiantes (grado 2: debe funcionar)
+DELETE {{host}}/api/grades
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"id":2}
+
+### 19) Sin token (debe responder 401)
+POST {{host}}/api/courses
+Content-Type: application/json
+
+{"name":"Prueba","credit":1}

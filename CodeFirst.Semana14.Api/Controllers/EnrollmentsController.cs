@@ -1,0 +1,6 @@
+using CodeFirst.Semana14.Api.Data; using CodeFirst.Semana14.Api.DTOs; using CodeFirst.Semana14.Api.Models; using Microsoft.AspNetCore.Authorization; using Microsoft.AspNetCore.Mvc; using Microsoft.EntityFrameworkCore;
+namespace CodeFirst.Semana14.Api.Controllers;
+[ApiController, Route("api/enrollments"), Authorize]
+public class EnrollmentsController(AppDbContext db) : ControllerBase {
+ [HttpPost] public async Task<IActionResult> Enroll(EnrollmentRequest r){if(r.List.Count==0)return BadRequest("La lista está vacía.");if(!await db.Students.AnyAsync(s=>s.IdStudent==r.IdStudent))return NotFound("Student not found.");var ids=r.List.Select(x=>x.IdCourse).ToList();if(ids.Distinct().Count()!=ids.Count)return BadRequest("La lista contiene cursos duplicados.");if(await db.Courses.CountAsync(c=>ids.Contains(c.IdCourse))!=ids.Count)return NotFound("Uno o más cursos no existen.");if(await db.Enrollments.AnyAsync(e=>e.IdStudent==r.IdStudent&&ids.Contains(e.IdCourse)))return Conflict("El estudiante ya está matriculado en uno de los cursos.");await using var tx=await db.Database.BeginTransactionAsync();var rows=ids.Select(id=>new Enrollment{IdStudent=r.IdStudent,IdCourse=id,Date=DateTime.Now}).ToList();db.Enrollments.AddRange(rows);await db.SaveChangesAsync();await tx.CommitAsync();return Ok(rows);}
+}

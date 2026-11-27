@@ -1,0 +1,6 @@
+bin/
+obj/
+.vs/
+Migrations/
+*.user
+*.suo
